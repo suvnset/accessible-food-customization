@@ -193,3 +193,107 @@
     font-size: 28px;
     margin-bottom: 0;
 }
+
+/* Dietary profile and ingredient feedback */
+
+.profile-field {
+    margin-bottom: 22px;
+}
+
+.profile-field > label,
+.profile-field legend {
+    display: block;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.profile-field textarea {
+    width: 100%;
+    resize: vertical;
+    border: 1px solid #bfc9bf;
+    border-radius: 4px;
+    padding: 12px;
+    color: var(--ink);
+}
+
+.profile-choices {
+    margin: 0 0 28px;
+}
+
+.profile-choices legend {
+    font-size: 16px;
+}
+
+.profile-choice-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 18px;
+    margin-bottom: 16px;
+}
+
+.profile-choice-list .check {
+    margin: 7px 0;
+}
+
+.profile-choices > label[for$="-other"] {
+    margin-top: 12px;
+}
+
+.profile-status {
+    margin: 16px 0 0;
+    font-weight: 700;
+}
+
+.dietary-warnings {
+    display: block;
+    margin: 8px 0;
+    font-size: 12px;
+}
+
+.dietary-warnings [role="listitem"] {
+    display: block;
+    padding: 10px 12px;
+    background: #fff3d8;
+    border-left: 3px solid #ce9b3e;
+    color: #674a19;
+}
+
+.dietary-warnings [role="listitem"] + [role="listitem"] {
+    margin-top: 6px;
+}
+
+.dietary-warnings .dietary-warning-allergy {
+    background: #fef3f2;
+    border-left-color: #b42318;
+    color: #7a271a;
+}
+
+.dietary-unknown {
+    display: block;
+    margin: 8px 0;
+    padding: 10px 12px;
+    background: #f1f1ee;
+    border-left: 3px solid #68756c;
+    color: #35443a;
+    font-size: 12px;
+}
+
+.order-ingredient-feedback {
+    margin: 20px 0;
+    padding: 16px;
+    background: #f8f7f2;
+    border-radius: 4px;
+}
+
+.order-ingredient-feedback h4 {
+    margin: 0 0 12px;
+}
+
+.order-option-feedback {
+    padding: 10px 0;
+    border-top: 1px solid var(--line);
+}
+
+.order-option-feedback p {
+    margin: 5px 0;
+}
