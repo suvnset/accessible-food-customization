@@ -9,6 +9,13 @@ import {
     setupCustomization
 } from "./customize.js";
 
+import {
+    renderIngredientFeedback,
+    getProfile,
+    renderProfileEditor,
+    setupProfileEditor
+} from "./profile.js";
+
 const main = document.getElementById("main");
 
 const searchState = {
@@ -275,6 +282,14 @@ function renderRestaurant(restaurantId) {
                                 </div>
 
                                 <p>View ingredients and customization options.</p>
+
+                                ${item.dietaryTags?.length ? `
+                                    <div class="tags">
+                                        ${item.dietaryTags.map(tag => `
+                                            <span>${tag}</span>
+                                        `).join("")}
+                                    </div>
+                                ` : ""}
                             </div>
                         </a>
                     </article>
@@ -323,6 +338,18 @@ function renderMenuDetails(
                         $${item.basePrice.toFixed(2)}
                     </p>
 
+                    ${item.dietaryTags?.length ? `
+                        <div class="tags">
+                            ${item.dietaryTags.map(tag => `
+                                <span>${tag}</span>
+                            `).join("")}
+                        </div>
+                        <p class="fine">
+                            Sodium labels are illustrative examples, not
+                            verified nutrition information.
+                        </p>
+                    ` : ""}
+
                     <div class="food-art" aria-hidden="true">
                         <span>🥬</span>
                         <span>🍔</span>
@@ -337,6 +364,18 @@ function renderMenuDetails(
                                 <li>${ingredient}</li>
                             `).join("")}
                         </ul>
+                        ${renderIngredientFeedback(
+                            item.ingredients,
+                            getProfile(),
+                            item.dietaryTags,
+                            getRestaurantById(restaurantId)
+                                .preferenceConflicts
+                        )}
+                        <p class="fine">
+                            Ingredient information may be incomplete, and
+                            cross-contact information is unknown. A match is
+                            not a safety guarantee.
+                        </p>
                     </div>
 
                 </div>
@@ -425,6 +464,43 @@ function renderCart() {
                                     <li>${option.name}</li>
                                 `).join("")}
                             </ul>
+
+                            <div class="order-ingredient-feedback">
+                                <h4>Ingredient information and profile matches</h4>
+                                ${renderIngredientFeedback(
+                                    getMenuItem(
+                                        item.restaurantId,
+                                        item.menuItemId
+                                    )?.ingredients,
+                                    getProfile(),
+                                    getMenuItem(
+                                        item.restaurantId,
+                                        item.menuItemId
+                                    )?.dietaryTags,
+                                    getRestaurantById(
+                                        item.restaurantId
+                                    ).preferenceConflicts
+                                )}
+                                ${item.customizations.map(option => `
+                                    <div class="order-option-feedback">
+                                        <strong>${option.name}</strong>
+                                        <p>
+                                            Ingredients:
+                                            ${Array.isArray(option.ingredients)
+                                                ? option.ingredients.join(", ")
+                                                : "Unknown"}
+                                        </p>
+                                        ${renderIngredientFeedback(
+                                            option.ingredients
+                                        )}
+                                    </div>
+                                `).join("")}
+                                <p class="fine">
+                                    Ingredient information may be incomplete,
+                                    and cross-contact information is unknown.
+                                    A match is not a safety guarantee.
+                                </p>
+                            </div>
 
                             ${item.customizations.length === 0 ? `
                                 <p>No customizations.</p>
@@ -524,12 +600,8 @@ function navigate() {
             renderMenuDetails(restaurantId, menuItemId);
             break;
         case "profile":
-            main.innerHTML = `
-                <section class="page">
-                    <h1>Dietary profile</h1>
-                    <p>Pending Role 4 integration.</p>
-                </section>
-            `;
+            main.innerHTML = renderProfileEditor();
+            setupProfileEditor();
             break;
 
         case "edit":
