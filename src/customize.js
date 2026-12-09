@@ -1,3 +1,5 @@
+import { getProfile, getIngredientMatches, renderIngredientFeedback } from "./profile.js";
+
 export function renderCustomization(item) {
     const removals = item.options.filter(
         option => option.type === "removal"
@@ -7,13 +9,20 @@ export function renderCustomization(item) {
         option => option.type === "swap"
     );
 
+    const profile = getProfile();
+    const hasProfile = Object.values(profile).some(entries => entries.length);
+    const additions = item.options.filter(option => option.type === "addition");
+    const groups = [...new Set(sauces.map(option => option.group || "replacement"))];
+    const groupLabels = {sauce: "Sauce", bread: "Bread", beverage: "Milk", patty: "Patty", cheese: "Cheese", syrup: "Syrup"};
+
     function renderOption(option, type, group) {
+        const conflict = option.type !== "removal" && getIngredientMatches(option.ingredients, profile).length > 0;
         const ingredients = Array.isArray(option.ingredients)
             ? option.ingredients.join(", ")
             : "Unknown";
 
         return `
-            <label class="choice ${option.available ? "" : "disabled"}">
+            <label class="choice ${option.available ? "" : "disabled"}" data-profile-conflict="${conflict}">
                 <input
                     type="${type}"
                     name="${group}"
@@ -26,6 +35,7 @@ export function renderCustomization(item) {
                     ${option.name}
 
                     <small>Ingredients: ${ingredients}</small>
+                    ${option.type !== "removal" ? renderIngredientFeedback(option.ingredients, profile) : ""}
 
                     <small class="${option.available ? "available" : "unavailable"}">
                         ${option.available ? "Available" : "Unavailable"}
@@ -41,6 +51,12 @@ export function renderCustomization(item) {
 
     return `
         <form id="customization-form" class="panel">
+            ${hasProfile && (sauces.length || additions.length) ? `
+                <div class="info-block">
+                    <label><input type="checkbox" id="profile-filter" checked> Hide options with known dietary profile conflicts</label>
+                    <p id="profile-filter-status" aria-live="polite"></p>
+                    <p class="fine">Unknown ingredients remain visible. No detected conflict does not guarantee suitability or safety.</p>
+                </div>` : ""}
 
             ${removals.length > 0 ? `
                 <fieldset>
@@ -52,15 +68,9 @@ export function renderCustomization(item) {
                 </fieldset>
             ` : ""}
 
-            ${sauces.length > 0 ? `
-                <fieldset>
-                    <legend>Choose your sauce (Required)</legend>
-
-                    ${sauces.map(option =>
-                        renderOption(option, "radio", "sauce")
-                    ).join("")}
-                </fieldset>
-            ` : ""}
+            ${additions.length ? `<fieldset><legend>Add extra ingredients (Optional)</legend>${additions.map(option => renderOption(option, "checkbox", "additions")).join("")}</fieldset>` : ""}
+            ${groups.length ? `<h3>Replace ingredients</h3>` : ""}
+            ${groups.map(group => `<fieldset><legend>${groupLabels[group] || group} (Required)</legend>${sauces.filter(option => (option.group || "replacement") === group).map(option => renderOption(option, "radio", `swap-${group}`)).join("")}</fieldset>`).join("")}
 
             <div class="quantity">
                 <label for="item-quantity">Quantity</label>
@@ -137,7 +147,7 @@ export function setupCustomization(
 
     function getSelection() {
         const selectedIds = Array.from(
-            form.querySelectorAll("input:checked")
+            form.querySelectorAll(".choice input:checked:not(:disabled)")
         ).map(input => input.value);
 
         const selectedOptions = item.options.filter(
@@ -182,14 +192,8 @@ export function setupCustomization(
         totalDisplay.textContent =
             `$${selection.total.toFixed(2)}`;
 
-        const hasSauces = item.options.some(
-            option => option.type === "swap"
-        );
-
-        const sauceSelected = selection.selectedOptions.some(
-            option => option.type === "swap"
-        );
-
+        const requiredGroups = [...new Set(item.options.filter(option => option.type === "swap").map(option => option.group || "replacement"))];
+        const missingGroups = requiredGroups.filter(group => !selection.selectedOptions.some(option => option.type === "swap" && (option.group || "replacement") === group));
         review.innerHTML = `
             <h3>${item.name}</h3>
 
@@ -205,7 +209,7 @@ export function setupCustomization(
                             <p>Warning: Ingredients unknown.</p>
                         ` : ""}
 
-                        ${option.type === "swap" &&
+                        ${option.type !== "removal" &&
                             Array.isArray(option.ingredients) ? `
                             <p>
                                 Ingredients:
@@ -220,9 +224,9 @@ export function setupCustomization(
                 <p>No customizations selected.</p>
             ` : ""}
 
-            ${hasSauces && !sauceSelected ? `
+            ${missingGroups.length > 0 ? `
                 <p class="unavailable">
-                    Please select a sauce.
+                    Please select an available option in every replacement group. If none are visible, show all options or choose another meal.
                 </p>
             ` : ""}
 
@@ -233,19 +237,40 @@ export function setupCustomization(
             </strong>
         `;
 
-        addButton.disabled = false;
+        addButton.disabled = missingGroups.length > 0;
 
         addButton.textContent = existingItem
             ? `Save changes — $${selection.total.toFixed(2)}`
             : `Add to order — $${selection.total.toFixed(2)}`;
     }
 
-    form.addEventListener("input", updateReview);
+    const profileFilter = form.querySelector("#profile-filter");
+    function applyProfileFilter() {
+        let hiddenCount = 0;
+        form.querySelectorAll('.choice[data-profile-conflict="true"]').forEach(label => {
+            const input = label.querySelector("input");
+            const hide = Boolean(profileFilter?.checked);
+            label.hidden = hide;
+            const option = item.options.find(entry => entry.id === input.value);
+            input.disabled = hide || !option.available;
+            input.required = !input.disabled && input.type === "radio";
+            if (hide) { input.checked = false; hiddenCount++; }
+        });
+        const status = form.querySelector("#profile-filter-status");
+        if (status) status.textContent = hiddenCount
+            ? `${hiddenCount} option(s) hidden. Uncheck to show all options.`
+            : "No options hidden.";
+        updateReview();
+    }
+    form.addEventListener("input", event => {
+        if (event.target === profileFilter) applyProfileFilter();
+        else updateReview();
+    });
 
     form.addEventListener("submit", event => {
         event.preventDefault();
 
-        if (!form.reportValidity()) {
+        if (addButton.disabled || !form.reportValidity()) {
             return;
         }
 
@@ -300,7 +325,7 @@ export function setupCustomization(
         );
 
         form.querySelectorAll(
-            'input[type="checkbox"], input[type="radio"]'
+            '.choice input'
         ).forEach(input => {
             input.checked =
             !input.disabled &&
@@ -308,7 +333,10 @@ export function setupCustomization(
         });
 
         quantityInput.value = existingItem.quantity;
+        if (profileFilter && form.querySelector('.choice[data-profile-conflict="true"] input:checked')) {
+            profileFilter.checked = false;
+        }
     }
 
-    updateReview();
+    applyProfileFilter();
 }

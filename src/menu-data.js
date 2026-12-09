@@ -483,6 +483,46 @@ export const restaurants = [
     }
 ];
 
+// Simulated customization choices for the classroom prototype only.
+function choice(item, group, key, name, ingredients, priceChange = 0, type = "swap") {
+    return {id: `${item.id}-${group}-${key}`, name, type, group, ingredients, priceChange, available: true};
+}
+for (const restaurant of restaurants) {
+    for (const item of restaurant.menuItems) {
+        // Remove visible sodium badges while retaining existing profile metadata.
+        if (item.id === "mcd-cheeseburger") {
+            item.options = item.options.filter(o => o.id !== "remove-cheese");
+            item.options.push(
+                choice(item,"patty","beef","Original beef patty",["Beef"],0),
+                choice(item,"patty","chicken","Replace beef with chicken patty",["Chicken"],1),
+                choice(item,"patty","plant","Replace beef with plant-based patty","unknown",1.5),
+                choice(item,"cheese","original","Original American cheese",["Cheese","Milk"],0),
+                choice(item,"cheese","swiss","Replace with Swiss cheese",["Cheese","Milk"],.5),
+                choice(item,"cheese","none","No cheese",[],0),
+                choice(item,"extra","cheese","Extra cheese",["Cheese","Milk"],.5,"addition"),
+                choice(item,"extra","beef","Extra beef patty",["Beef"],1.5,"addition"),
+                choice(item,"extra","pickles","Extra pickles",["Pickles"],.25,"addition")
+            );
+        }
+        if (item.id === "mcd-chicken-sandwich" || item.id === "mcd-fish-sandwich") {
+            const fish = item.id.includes("fish");
+            item.options.push(choice(item,"patty","original",fish ? "Original fish fillet" : "Original chicken patty",fish ? ["Fish"] : ["Chicken"],0),choice(item,"patty","beef","Replace with beef patty",["Beef"],1),choice(item,"extra","pickles","Extra pickles",["Pickles"],.25,"addition"));
+            item.options = item.options.filter(o => !["remove-mayo","remove-tartar"].includes(o.id));
+            item.options.push(choice(item,"sauce","none","No sauce",[],0));
+        }
+        if (item.id === "starbucks-milk-latte" || item.id === "starbucks-hazelnut-mocha") {
+            const mocha = item.id.includes("mocha");
+            item.options = item.options.filter(o => o.type !== "removal");
+            for (const [key,name,ingredients,price] of [
+                ["whole","Whole milk (original)",["Milk"],0], ["two","2% milk",["Milk"],0], ["nonfat","Nonfat milk",["Milk"],0],
+                ["soy","Soy milk",["Soy","Water"],.5], ["coconut","Coconut milk beverage",["Coconut","Water"],.5], ["lactosefree","Lactose-free dairy milk (contains milk protein)",["Milk"],.5]
+            ]) item.options.push(choice(item,"beverage",key,name,ingredients,price));
+            item.options.push(choice(item,"syrup","original",mocha ? "Original hazelnut syrup" : "Original vanilla syrup",mocha ? ["Hazelnut syrup","Hazelnut"] : ["Vanilla syrup"],0),choice(item,"syrup","caramel","Replace with caramel syrup","unknown",.25),choice(item,"syrup","other",mocha ? "Replace with vanilla syrup" : "Replace with hazelnut syrup",mocha ? ["Vanilla syrup"] : ["Hazelnut syrup","Hazelnut"],.25),choice(item,"syrup","none","No syrup",[],0),choice(item,"extra","shot","Extra espresso shot",["Espresso"],.75,"addition"),choice(item,"extra","vanilla","Extra vanilla syrup",["Vanilla syrup"],.5,"addition"),choice(item,"extra","cream","Add whipped cream",["Milk","Cream"],.5,"addition"));
+        }
+        if (item.id === "starbucks-bacon-gouda-egg-sandwich") item.options.push(choice(item,"extra","egg","Extra egg",["Egg"],.75,"addition"),choice(item,"extra","bacon","Extra bacon",["Bacon"],1,"addition"));
+    }
+}
+
 export function getRestaurants() {
     return restaurants;
 }

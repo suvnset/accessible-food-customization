@@ -18,6 +18,12 @@ import {
 
 const main = document.getElementById("main");
 
+document.querySelector(".skip")?.addEventListener("click", event => {
+    event.preventDefault();
+    main.focus();
+    main.scrollIntoView();
+});
+
 const searchState = {
     text: "",
     removals: false,
@@ -29,6 +35,15 @@ export const order = {
     total: 0,
     status: "draft"
 };
+
+function getFoodIcon(item) {
+    const name = item.name.toLowerCase();
+    if (/latte|mocha|coffee/.test(name)) return "☕";
+    if (name.includes("salad")) return "🥗";
+    if (name.includes("sandwich")) return "🥪";
+    if (name.includes("burger")) return "🍔";
+    return "🍽️";
+}
 
 function renderBrowse() {
     main.innerHTML = `
@@ -86,7 +101,7 @@ function renderBrowse() {
                     <input
                         type="search"
                         id="restaurant-search"
-                        placeholder="Search burgers..."
+                        placeholder="Search restaurants or menu items..."
                     >
 
                     <fieldset>
@@ -159,7 +174,10 @@ function renderBrowse() {
     document.getElementById("browse-button")
         .addEventListener("click", () => {
             document.getElementById("restaurants")
-                .scrollIntoView({ behavior: "smooth" });
+                .scrollIntoView({
+                    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+                        ? "instant" : "smooth"
+                });
         });
 
     renderResults();
@@ -218,7 +236,7 @@ function renderResults() {
                 <div class="card-art ${
                     restaurant.id === "mcdonalds" ? "peach" : "sage"
                 }">
-                    <span class="burger" aria-hidden="true">🍔</span>
+                    <span class="burger" aria-hidden="true">${restaurant.id === "starbucks" ? "☕" : "🍔"}</span>
                 </div>
 
                 <div class="card-body">
@@ -227,7 +245,9 @@ function renderResults() {
                         <span>→</span>
                     </div>
 
-                    <p>Burgers and customizable meals</p>
+                    <p>${restaurant.id === "starbucks"
+                        ? "Coffee, sandwiches and customizable beverages"
+                        : "Burgers and customizable meals"}</p>
 
                     <div class="tags">
                         ${restaurant.capabilities.map(capability => `
@@ -270,7 +290,7 @@ function renderRestaurant(restaurantId) {
                         <a href="#item/${restaurant.id}/${item.id}">
                             <div class="card-art sage">
                                 <span class="burger"
-                                      aria-hidden="true">🍔</span>
+                                      aria-hidden="true">${getFoodIcon(item)}</span>
                             </div>
 
                             <div class="card-body">
@@ -283,13 +303,7 @@ function renderRestaurant(restaurantId) {
 
                                 <p>View ingredients and customization options.</p>
 
-                                ${item.dietaryTags?.length ? `
-                                    <div class="tags">
-                                        ${item.dietaryTags.map(tag => `
-                                            <span>${tag}</span>
-                                        `).join("")}
-                                    </div>
-                                ` : ""}
+                                
                             </div>
                         </a>
                     </article>
@@ -338,22 +352,10 @@ function renderMenuDetails(
                         $${item.basePrice.toFixed(2)}
                     </p>
 
-                    ${item.dietaryTags?.length ? `
-                        <div class="tags">
-                            ${item.dietaryTags.map(tag => `
-                                <span>${tag}</span>
-                            `).join("")}
-                        </div>
-                        <p class="fine">
-                            Sodium labels are illustrative examples, not
-                            verified nutrition information.
-                        </p>
-                    ` : ""}
+                    
 
                     <div class="food-art" aria-hidden="true">
-                        <span>🥬</span>
-                        <span>🍔</span>
-                        <span>🍅</span>
+                        <span>${getFoodIcon(item)}</span>
                     </div>
 
                     <div class="info-block">

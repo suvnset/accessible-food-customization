@@ -34,7 +34,8 @@ const PROFILE_CHOICES = {
 };
 
 const equivalentTerms = [
-    ["lactose", "milk"],
+    ["lactose", "milk", "cheese", "cream", "butter", "yogurt", "whey"],
+    ["tree nut", "almond", "hazelnut", "walnut", "cashew", "pecan", "pistachio"],
     ["dairy", "milk", "cheese", "cream", "butter", "yogurt", "whey", "casein"]
 ];
 const preferenceConflictTerms = {
@@ -188,7 +189,7 @@ export function parseProfileField(value) {
         .filter(Boolean);
 }
 
-export function renderIngredientFeedback(
+export function getIngredientMatches(
     ingredients,
     profile = getProfile(),
     dietaryTags = [],
@@ -255,13 +256,6 @@ export function renderIngredientFeedback(
         }
     });
 
-    const unknownIngredients = hasIngredientInformation ? "" : `
-        <span class="dietary-unknown">
-            Ingredient information is unknown. Please confirm directly
-            with the restaurant.
-        </span>
-    `;
-
     const uniqueWarnings = warnings.filter((warning, index) =>
         warnings.findIndex(candidate =>
             candidate.ingredient === warning.ingredient &&
@@ -270,6 +264,19 @@ export function renderIngredientFeedback(
             candidate.restaurantReason === warning.restaurantReason
         ) === index
     );
+
+    return uniqueWarnings;
+}
+
+export function renderIngredientFeedback(ingredients, profile = getProfile(), dietaryTags = [], preferenceConflicts = {}) {
+    const uniqueWarnings = getIngredientMatches(ingredients, profile, dietaryTags, preferenceConflicts);
+    const hasIngredientInformation = Array.isArray(ingredients);
+    const unknownIngredients = hasIngredientInformation ? "" : `
+        <span class="dietary-unknown">
+            Ingredient information is unknown. Please confirm directly
+            with the restaurant.
+        </span>
+    `;
 
     if (uniqueWarnings.length === 0) {
         return unknownIngredients;
