@@ -16,6 +16,8 @@ import {
     setupProfileEditor
 } from "./profile.js";
 
+import { renderCheckout, setupCheckout } from "./checkout.js";
+
 const main = document.getElementById("main");
 
 document.querySelector(".skip")?.addEventListener("click", event => {
@@ -233,10 +235,8 @@ function renderResults() {
     container.innerHTML = results.map(restaurant => `
         <article class="card">
             <a href="#restaurant/${restaurant.id}">
-                <div class="card-art ${
-                    restaurant.id === "mcdonalds" ? "peach" : "sage"
-                }">
-                    <span class="burger" aria-hidden="true">${restaurant.id === "starbucks" ? "☕" : "🍔"}</span>
+                <div class="card-art">
+                    <img src="${restaurant.image}" alt="" loading="lazy" decoding="async">
                 </div>
 
                 <div class="card-body">
@@ -288,9 +288,8 @@ function renderRestaurant(restaurantId) {
                 ${restaurant.menuItems.map(item => `
                     <article class="card">
                         <a href="#item/${restaurant.id}/${item.id}">
-                            <div class="card-art sage">
-                                <span class="burger"
-                                      aria-hidden="true">${getFoodIcon(item)}</span>
+                            <div class="card-art">
+                                <img class="${item.id === "mcd-chicken-sandwich" ? "blend-white-background" : ""}" src="${item.image}" alt="" loading="lazy" decoding="async">
                             </div>
 
                             <div class="card-body">
@@ -354,8 +353,8 @@ function renderMenuDetails(
 
                     
 
-                    <div class="food-art" aria-hidden="true">
-                        <span>${getFoodIcon(item)}</span>
+                    <div class="food-art">
+                        <img class="${item.id === "mcd-chicken-sandwich" ? "blend-white-background" : ""}" src="${item.image}" alt="${item.name}" decoding="async">
                     </div>
 
                     <div class="info-block">
@@ -546,6 +545,7 @@ function renderCart() {
                     <h3>
                         Total: $${order.total.toFixed(2)}
                     </h3>
+                    <a class="button" href="#checkout">Continue to checkout</a>
                 </div>
             `}
 
@@ -612,6 +612,11 @@ function navigate() {
 
         case "cart":
             renderCart();
+            break;
+
+        case "checkout":
+            main.innerHTML = renderCheckout(order);
+            setupCheckout(order, main);
             break;
 
         default:

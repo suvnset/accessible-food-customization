@@ -2,6 +2,7 @@ export const restaurants = [
     {
         id: "mcdonalds",
         name: "McDonald's",
+        image: "assets/restaurants/mcdonalds.png",
         capabilities: ["removals", "swaps"],
         preferenceConflicts: {
             kosher: "McDonald's USA does not certify its menu items as kosher. Breading, cheese, sauces, and cooking equipment are not under kosher supervision, and the kitchen handles non-kosher items.",
@@ -12,6 +13,7 @@ export const restaurants = [
                 id: "mcd-cheeseburger",
                 restaurantId: "mcdonalds",
                 name: "Cheeseburger",
+                image: "https://www.mcdonalds.co.za/media/products/cheeseburger/Cheeseburger.webp",
                 basePrice: 3.49,
                 ingredients: [
                     "Beef patty",
@@ -86,6 +88,7 @@ export const restaurants = [
                 id: "mcd-chicken-sandwich",
                 restaurantId: "mcdonalds",
                 name: "Crispy Chicken Sandwich",
+                image: "https://corporate.mcdonalds.com/content/dam/sites/corp/nfl/newsroom/LI-CrispyChickenSandwich_PotatoBun_r2.png",
                 basePrice: 5.49,
                 ingredients: [
                     "Chicken breast",
@@ -141,6 +144,7 @@ export const restaurants = [
                 id: "mcd-fish-sandwich",
                 restaurantId: "mcdonalds",
                 name: "Fish Sandwich",
+                image: "https://www.mcdonalds.com/content/dam/sites/ca/nfl/newsroom/fr/FiletOFish_Master.png",
                 basePrice: 5.79,
                 ingredients: [
                     "Breaded fish fillet",
@@ -196,12 +200,14 @@ export const restaurants = [
     {
         id: "bjs",
         name: "BJ's",
+        image: "assets/restaurants/bjs.png",
         capabilities: ["removals"],
         menuItems: [
             {
                 id: "bjs-classic-burger",
                 restaurantId: "bjs",
                 name: "Classic Burger",
+                image: "https://bjsrestaurants.scene7.com/is/image/bjsrestaurants/classic-cheeseburger?wid=1600&hei=1200&fit=constrain,0&fmt=webp",
                 basePrice: 13.99,
                 dietaryTags: ["Higher sodium (example)"],
                 ingredients: [
@@ -249,6 +255,7 @@ export const restaurants = [
                 id: "bjs-garden-salad",
                 restaurantId: "bjs",
                 name: "Garden Salad",
+                image: "https://bjsrestaurants.scene7.com/is/image/bjsrestaurants/soups-salads-house-salad-bjs?wid=1600&hei=1200&fit=constrain,0&fmt=webp",
                 basePrice: 10.99,
                 dietaryTags: ["Lower sodium (example)"],
                 ingredients: [
@@ -286,6 +293,7 @@ export const restaurants = [
                 id: "bjs-bbq-chicken",
                 restaurantId: "bjs",
                 name: "BBQ Chicken Sandwich",
+                image: "https://www.tysonfoodservice.com/content/tfs/us/en/recipes/by-protein/bbq-chicken-sandwich-recipe/jcr%3Acontent/root/section1-right/image.coreimg.jpeg/1742396869665/picture1.jpeg",
                 basePrice: 14.49,
                 dietaryTags: ["Higher sodium (example)"],
                 ingredients: [
@@ -332,12 +340,14 @@ export const restaurants = [
     {
         id: "starbucks",
         name: "Starbucks",
+        image: "assets/restaurants/starbucks.png",
         capabilities: ["removals", "swaps"],
         menuItems: [
             {
                 id: "starbucks-bacon-gouda-egg-sandwich",
                 restaurantId: "starbucks",
                 name: "Bacon, Gouda & Egg Sandwich",
+                image: "https://cloudassets.starbucks.com/is/image/sbuxcorp/SBX20210915_BaconGoudaEggSandwich",
                 basePrice: 5.99,
                 ingredients: [
                     "Bacon",
@@ -393,6 +403,7 @@ export const restaurants = [
                 id: "starbucks-milk-latte",
                 restaurantId: "starbucks",
                 name: "Vanilla Milk Latte",
+                image: "https://hips.hearstapps.com/hmg-prod/images/gettyimages-458259287-1647891089.jpg",
                 basePrice: 5.25,
                 ingredients: [
                     "Espresso",
@@ -437,6 +448,7 @@ export const restaurants = [
                 id: "starbucks-hazelnut-mocha",
                 restaurantId: "starbucks",
                 name: "Hazelnut Mocha",
+                image: "https://karmacoffeecafe.com/wp-content/uploads/2025/01/Flipboard-2025-01-30T091013.104.png",
                 basePrice: 5.75,
                 ingredients: [
                     "Espresso",
